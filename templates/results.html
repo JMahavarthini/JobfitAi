@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store">
+    <title>Results — JobFit AI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            padding: 24px 16px;
+        }
+        .container { max-width: 680px; margin: 0 auto; }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .top-bar h1 { font-size: 20px; font-weight: 700; }
+        .btn-back {
+            padding: 7px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        .btn-back:hover { border-color: #6366f1; color: #6366f1; }
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        /* Score ring */
+        .score-wrap { text-align: center; padding: 8px 0 16px; }
+        .score-ring {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 12px;
+        }
+        .score-ring svg { transform: rotate(-90deg); }
+        .score-ring circle { fill: none; stroke-width: 9; }
+        .ring-bg { stroke: #e2e8f0; }
+        .ring-fill {
+            stroke: #6366f1;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .ring-num {
+            font-size: 28px;
+            font-weight: 700;
+            color: #6366f1;
+            line-height: 1;
+        }
+        .ring-label { font-size: 10px; color: #94a3b8; }
+        .role-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 3px;
+        }
+        .dept-text { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+        .badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-green  { background: #dcfce7; color: #166534; }
+        .badge-yellow { background: #fef9c3; color: #854d0e; }
+        .badge-red    { background: #fee2e2; color: #991b1b; }
+        /* Feedback */
+        .feedback-item {
+            font-size: 13px;
+            color: #334155;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-left: 3px solid #6366f1;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        /* Role bars */
+        .role-row { margin-bottom: 10px; }
+        .role-row-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .bar-track {
+            background: #f1f5f9;
+            border-radius: 99px;
+            height: 6px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 6px;
+            border-radius: 99px;
+            background: #6366f1;
+        }
+        /* Tags */
+        .sec-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #94a3b8;
+            margin: 14px 0 7px;
+        }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+        .tag {
+            padding: 4px 11px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag-green { background: #dcfce7; color: #166534; }
+        .tag-red   { background: #fee2e2; color: #991b1b; }
+        .tag-gray  { background: #f1f5f9; color: #475569; }
+        /* List */
+        .list-item {
+            font-size: 13px;
+            color: #475569;
+            padding: 6px 0;
+            border-bottom: 1px solid #f8fafc;
+            display: flex;
+            gap: 6px;
+        }
+        .list-item:last-child { border-bottom: none; }
+        .list-dot { color: #6366f1; flex-shrink: 0; }
+        .empty-msg { font-size: 12px; color: #94a3b8; font-style: italic; }
+        /* Tabs */
+        .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 6px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: white;
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* IQ */
+        .iq-skill-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6366f1;
+            margin: 12px 0 5px;
+        }
+        .iq-item {
+            font-size: 12px;
+            color: #475569;
+            padding: 6px 10px;
+            background: #f8fafc;
+            border-left: 2px solid #c7d2fe;
+            margin-bottom: 4px;
+            border-radius: 0 5px 5px 0;
+        }
+        /* Rec */
+        .rec-block {
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .rec-skill { font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 5px; }
+        .rec-row { font-size: 12px; color: #64748b; margin-bottom: 2px; }
+        .rec-row span { color: #334155; font-weight: 500; }
+        /* Quality */
+        .quality-bar-track {
+            background: #f1f5f9;
+            border-radius: 99px;
+            height: 8px;
+            margin: 6px 0 4px;
+            overflow: hidden;
+        }
+        .quality-bar-fill {
+            height: 8px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            transition: width 1s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+        <h1>🎯 JobFit AI — Results</h1>
+        <a href="/" class="btn-back">← Analyze Another</a>
+    </div>
+
+    <!-- Score Card -->
+    <div class="card">
+        <div class="card-title">ATS Score</div>
+        <div class="score-wrap">
+            <div class="score-ring">
+                <svg width="110" height="110" viewBox="0 0 110 110">
+                    <circle class="ring-bg" cx="55" cy="55" r="46"/>
+                    <circle class="ring-fill" cx="55" cy="55" r="46"
+                        stroke-dasharray="289"
+                        stroke-dashoffset="289"
+                        id="ringFill"/>
+                </svg>
+                <div class="ring-center">
+                    <div class="ring-num" id="scoreNum">0</div>
+                    <div class="ring-label">/ 100</div>
+                </div>
+            </div>
+
+            <div class="role-text">{{ result.best_role }}</div>
+            <div class="dept-text">
+                Department: <strong>{{ result.department }}</strong>
+                {% if result.selected_role %}
+                · Selected by you
+                {% else %}
+                · Auto detected
+                {% endif %}
+            </div>
+
+            {% if result.best_score >= 70 %}
+            <span class="badge badge-green">🟢 Strong Match</span>
+            {% elif result.best_score >= 40 %}
+            <span class="badge badge-yellow">🟡 Average Match</span>
+            {% else %}
+            <span class="badge badge-red">🔴 Low Match</span>
+            {% endif %}
+        </div>
+
+        <div class="sec-label">💬 Smart Feedback</div>
+        {% for fb in result.feedback %}
+        <div class="feedback-item">{{ fb }}</div>
+        {% endfor %}
+    </div>
+
+    <!-- Role Fit -->
+    <div class="card">
+        <div class="card-title">Role Fit Analysis</div>
+        {% for role, data in result.ranked_roles %}
+        <div class="role-row">
+            <div class="role-row-top">
+                <span style="color:#334155;font-weight:500;">
+                    {{ role }}
+                </span>
+                <span style="color:#6366f1;font-weight:600;">
+                    {{ data.score }}%
+                </span>
+            </div>
+            <div class="bar-track">
+                <div class="bar-fill" style="width:{{ data.score }}%;">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Skills -->
+    <div class="card">
+        <div class="card-title">Skill Analysis</div>
+
+        <div class="sec-label">
+            ✅ Matched Skills ({{ result.matched_skills|length }})
+        </div>
+        <div class="tags">
+            {% if result.matched_skills %}
+                {% for skill in result.matched_skills %}
+                <span class="tag tag-green">{{ skill }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="empty-msg">No skills matched</span>
+            {% endif %}
+        </div>
+
+        <div class="sec-label">
+            ❌ Missing Skills ({{ result.missing_skills|length }})
+        </div>
+        <div class="tags">
+            {% if result.missing_skills %}
+                {% for skill in result.missing_skills %}
+                <span class="tag tag-red">{{ skill }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="badge badge-green">
+                    🎉 All skills present!
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="sec-label">
+            🧠 All Detected Skills ({{ result.found_skills|length }})
+        </div>
+        <div class="tags">
+            {% for skill in result.found_skills %}
+            <span class="tag tag-gray">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="card">
+        <div class="card-title">Resume Profile</div>
+
+        <div class="sec-label">
+            🛠️ Projects ({{ result.projects|length }})
+        </div>
+        {% if result.projects %}
+            {% for p in result.projects %}
+            <div class="list-item">
+                <span class="list-dot">▸</span>
+                {{ p[:80] }}{% if p|length > 80 %}...{% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-msg">No projects detected</p>
+        {% endif %}
+
+        <div class="sec-label">
+            🏆 Certifications ({{ result.certifications|length }})
+        </div>
+        {% if result.certifications %}
+            {% for c in result.certifications %}
+            <div class="list-item">
+                <span class="list-dot">▸</span>
+                {{ c[:80] }}{% if c|length > 80 %}...{% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-msg">No certifications detected</p>
+        {% endif %}
+
+        <div class="sec-label">
+            💼 Internships ({{ result.internships|length }})
+        </div>
+        {% if result.internships %}
+            {% for i in result.internships %}
+            <div class="list-item">
+                <span class="list-dot">▸</span>
+                {{ i[:80] }}{% if i|length > 80 %}...{% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-msg">No internships detected</p>
+        {% endif %}
+
+        <div class="sec-label">🎓 Education</div>
+        {% if result.education %}
+            {% for e in result.education %}
+            <div class="list-item">
+                <span class="list-dot">▸</span>{{ e }}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-msg">Education not detected</p>
+        {% endif %}
+    </div>
+
+    <!-- Tabs -->
+    <div class="card">
+        <div class="tabs">
+            <button class="tab-btn active"
+                onclick="showTab('interview',this)">
+                ❓ Interview Prep
+            </button>
+            <button class="tab-btn"
+                onclick="showTab('learn',this)">
+                📚 Learn & Improve
+            </button>
+            <button class="tab-btn"
+                onclick="showTab('quality',this)">
+                📋 Resume Quality
+            </button>
+        </div>
+
+        <!-- Interview -->
+        <div class="tab-content active" id="tab-interview">
+            {% if result.interview_qs %}
+                {% for item in result.interview_qs %}
+                <div class="iq-skill-name">
+                    💡 {{ item.skill | title }}
+                </div>
+                {% for q in item.questions %}
+                <div class="iq-item">{{ loop.index }}. {{ q }}</div>
+                {% endfor %}
+                {% endfor %}
+            {% else %}
+                <p class="empty-msg">No questions generated.</p>
+            {% endif %}
+        </div>
+
+        <!-- Learn -->
+        <div class="tab-content" id="tab-learn">
+            {% if result.recommendations %}
+                {% for rec in result.recommendations %}
+                <div class="rec-block">
+                    <div class="rec-skill">
+                        📌 {{ rec.skill | title }}
+                    </div>
+                    <div class="rec-row">
+                        Learn: <span>{{ rec.data.learn }}</span>
+                    </div>
+                    <div class="rec-row">
+                        Resource: <span>{{ rec.data.resource }}</span>
+                    </div>
+                    <div class="rec-row">
+                        Project: <span>{{ rec.data.project }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-msg">🎉 You are well prepared!</p>
+            {% endif %}
+        </div>
+
+        <!-- Quality -->
+        <div class="tab-content" id="tab-quality">
+            <div class="sec-label">Quality Score</div>
+            <div class="quality-bar-track">
+                <div class="quality-bar-fill"
+                     id="qualityBar" style="width:0%;">
+                </div>
+            </div>
+            <p style="font-size:13px;color:#6366f1;
+                      font-weight:600;margin-bottom:12px;">
+                {{ result.quality_score }}%
+            </p>
+
+            {% if result.issues %}
+            <div class="sec-label">⚠️ Issues</div>
+            {% for issue in result.issues %}
+            <div class="list-item">
+                <span style="color:#ef4444;">•</span>{{ issue }}
+            </div>
+            {% endfor %}
+
+            <div class="sec-label" style="margin-top:12px;">
+                💡 Suggestions
+            </div>
+            {% for s in result.suggestions %}
+            <div class="list-item">
+                <span style="color:#6366f1;">→</span>{{ s }}
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="empty-msg">✅ Resume looks great!</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) window.location.reload();
+    });
+
+    window.addEventListener('load', function() {
+        const score = {{ result.best_score }};
+        const circumference = 289;
+        const offset = circumference - (score / 100) * circumference;
+
+        setTimeout(() => {
+            const ring = document.getElementById('ringFill');
+            if (ring) ring.style.strokeDashoffset = offset;
+        }, 300);
+
+        let current = 0;
+        const el = document.getElementById('scoreNum');
+        const timer = setInterval(() => {
+            current++;
+            if (el) el.textContent = current;
+            if (current >= score) clearInterval(timer);
+        }, 20);
+
+        setTimeout(() => {
+            const bar = document.getElementById('qualityBar');
+            if (bar) bar.style.width = '{{ result.quality_score }}%';
+        }, 400);
+    });
+
+    function showTab(name, el) {
+        document.querySelectorAll('.tab-content')
+            .forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn')
+            .forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        el.classList.add('active');
+    }
+</script>
+</body>
+</html>
